@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Database Container
+  database:
+    image: mongo:latest
+    container_name: mongodb_container
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=admin
+      - MONGO_INITDB_ROOT_PASSWORD=your_secure_password
+    networks:
+      - backend
+
+  # Backend Container
+  backend:
+    build: ./backend
+    container_name: node_backend
+    depends_on:
+      - database
+    networks:
+      - frontend
+      - backend
+
+  # Frontend Container
+  frontend:
+    build: ./frontend
+    container_name: react_frontend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - backend
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    driver: bridge
+  backend:
+    driver: bridge
